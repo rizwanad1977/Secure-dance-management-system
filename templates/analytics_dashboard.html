@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Analytics Dashboard</h2>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Attendance Chart -->
+<canvas id="attendanceChart"></canvas>
+
+<script>
+
+new Chart(
+    document.getElementById('attendanceChart'),
+    {
+        type: 'pie',
+        data: {
+            labels: ['Present', 'Absent'],
+            datasets: [{
+                data: [
+                    {{ attendance_present }},
+                    {{ attendance_absent }}
+                ]
+            }]
+        }
+    }
+);
+
+</script>
+
+<hr>
+
+<!-- Injury Chart -->
+<canvas id="injuryChart"></canvas>
+
+<script>
+
+new Chart(
+    document.getElementById('injuryChart'),
+    {
+        type: 'bar',
+        data: {
+            labels: [
+                'Low',
+                'Medium',
+                'High'
+            ],
+            datasets: [{
+                data: [
+                    {{ low_injuries }},
+                    {{ medium_injuries }},
+                    {{ high_injuries }}
+                ]
+            }]
+        }
+    }
+);
+
+</script>
+
+<hr>
+
+<!-- Security Chart -->
+<canvas id="securityChart"></canvas>
+
+<script>
+
+new Chart(
+    document.getElementById('securityChart'),
+    {
+        type: 'doughnut',
+        data: {
+            labels: [
+                'Logins',
+                'Access Denied'
+            ],
+            datasets: [{
+                data: [
+                    {{ login_logs }},
+                    {{ denied_logs }}
+                ]
+            }]
+        }
+    }
+);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>System Reports Dashboard</h2>
+
+<div class="row mt-4">
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Artists</h5>
+            <h2>{{ total_artists }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Attendance</h5>
+            <h2>{{ total_attendance }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Injuries</h5>
+            <h2>{{ total_injuries }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Security Logs</h5>
+            <h2>{{ total_security_logs }}</h2>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

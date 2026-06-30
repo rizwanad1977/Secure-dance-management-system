@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="dashboard-hero mb-4">
+    <div class="hero-live-badge">
+        <div class="hero-live-dot"></div>
+        Live System
+    </div>
+    <h1>Welcome <span>Coach {{ request.user.get_full_name|default:request.user.username }}</span></h1>
+    <p>Injuries to review, recent attendance and quick actions.</p>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card dashboard-card card-amber p-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Injuries To Review</div>
+                    <div class="stat-number">{{ pending_injury_count }}</div>
+                    <div class="stat-sub">Under treatment</div>
+                </div>
+                <div class="card-icon amber"><i class="bi bi-heart-pulse-fill"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card card-blue p-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Total Artists</div>
+                    <div class="stat-number">{{ total_artists }}</div>
+                    <div class="stat-sub">Registered artists</div>
+                </div>
+                <div class="card-icon blue"><i class="bi bi-people-fill"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card card-green p-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Attendance Records</div>
+                    <div class="stat-number">{{ attendance_count }}</div>
+                    <div class="stat-sub">Total logged</div>
+                </div>
+                <div class="card-icon green"><i class="bi bi-calendar-check-fill"></i></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Quick Actions -->
+<div class="mb-4 d-flex gap-2 flex-wrap">
+    <a href="{% url 'add_attendance' %}" class="btn btn-primary">
+        <i class="bi bi-calendar-plus me-1"></i>Mark Attendance
+    </a>
+    <a href="{% url 'add_injury' %}" class="btn btn-danger">
+        <i class="bi bi-plus-circle me-1"></i>Log Injury
+    </a>
+    <a href="{% url 'injury_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-list-ul me-1"></i>All Injuries
+    </a>
+</div>
+
+<!-- Injuries to review + recent attendance -->
+<div class="row g-3">
+
+    <div class="col-md-6">
+        <div class="card dashboard-card p-0">
+            <div class="px-4 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0" style="font-size:15px;font-weight:700;color:#0f172a;">
+                    <i class="bi bi-heart-pulse me-2" style="color:#ef4444;"></i>Injuries To Review
+                </h5>
+                <a href="{% url 'injury_list' %}" style="font-size:12px;font-weight:600;color:#3b82f6;">View all →</a>
+            </div>
+            <table class="table mb-0">
+                <thead><tr><th>Artist</th><th>Injury</th><th>Severity</th></tr></thead>
+                <tbody>
+                    {% for injury in pending_injuries %}
+                    <tr>
+                        <td>{{ injury.artist.username }}</td>
+                        <td>{{ injury.injury_name }}</td>
+                        <td>
+                            {% if injury.severity == 'High' %}<span class="badge bg-danger">High</span>
+                            {% elif injury.severity == 'Medium' %}<span class="badge bg-warning text-dark">Medium</span>
+                            {% else %}<span class="badge bg-secondary">Low</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-center py-3">No injuries pending review</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card dashboard-card p-0">
+            <div class="px-4 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0" style="font-size:15px;font-weight:700;color:#0f172a;">
+                    <i class="bi bi-clock-history me-2" style="color:#3b82f6;"></i>Recent Attendance
+                </h5>
+                <a href="{% url 'attendance_list' %}" style="font-size:12px;font-weight:600;color:#3b82f6;">View all →</a>
+            </div>
+            <table class="table mb-0">
+                <thead><tr><th>Artist</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for record in recent_attendance %}
+                    <tr>
+                        <td>{{ record.artist.username }}</td>
+                        <td>{{ record.date }}</td>
+                        <td>
+                            {% if record.status == 'Present' %}
+                                <span class="badge bg-success">Present</span>
+                            {% else %}
+                                <span class="badge bg-danger">Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-center py-3">No attendance records</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

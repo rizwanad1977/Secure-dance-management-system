@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between mb-4">
+
+    <h2>Artists</h2>
+
+    <a href="{% url 'add_artist' %}" class="btn btn-primary">
+        Add Artist
+    </a>
+
+</div>
+
+<!-- SEARCH + ROLE FILTER -->
+<form method="GET" class="mb-3">
+
+    <div class="input-group">
+
+        <!-- SEARCH BOX -->
+        <input
+            type="text"
+            name="q"
+            class="form-control"
+            placeholder="Search artist username or email..."
+            value="{{ request.GET.q|default:'' }}">
+
+        <!-- ROLE FILTER -->
+        <select name="role" class="form-select">
+
+            <option value="">All Roles</option>
+
+            <option value="admin"
+                {% if request.GET.role == "admin" %}selected{% endif %}>
+                Admin
+            </option>
+
+            <option value="coach"
+                {% if request.GET.role == "coach" %}selected{% endif %}>
+                Coach
+            </option>
+
+            <option value="artist"
+                {% if request.GET.role == "artist" %}selected{% endif %}>
+                Artist
+            </option>
+
+        </select>
+
+        <!-- SUBMIT BUTTON -->
+        <button class="btn btn-primary" type="submit">
+            Search
+        </button>
+
+    </div>
+
+</form>
+
+<!-- ARTIST TABLE -->
+<div class="card dashboard-card p-4">
+
+    <table class="table">
+
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Specialization</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for artist in artists %}
+            <tr>
+                <td>{{ artist.username }}</td>
+                <td>{{ artist.email }}</td>
+                <td>{{ artist.role }}</td>
+                <td>{{ artist.specialization }}</td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="4">No artists found.</td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

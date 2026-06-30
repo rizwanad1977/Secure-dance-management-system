@@ -1,0 +1,17 @@
+﻿# Secrets
+config/local_secrets.py
+
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Database
+db.sqlite3
+
+# Media uploads
+media/
+
+# IDE
+.vscode/
+.idea/

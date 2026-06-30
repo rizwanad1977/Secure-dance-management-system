@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Injuries{% endblock %}
+{% block page_title %}Injury Records{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Injury Records</h2>
+    {% if request.user.role == 'admin' or request.user.role == 'coach' %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'add_injury' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Log Injury
+        </a>
+        <a href="{% url 'injury_pdf' %}" class="btn btn-success">
+            <i class="bi bi-file-pdf me-1"></i> Download PDF
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Artist</th>
+                    <th>Injury</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Date Reported</th>
+                    <th>Description</th>
+                    <th>Proof</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for injury in injuries %}
+                <tr>
+                    <td><strong>{{ injury.artist.username }}</strong></td>
+                    <td>{{ injury.injury_name }}</td>
+                    <td>
+                        {% if injury.severity == 'High' %}
+                            <span class="badge bg-danger">High</span>
+                        {% elif injury.severity == 'Medium' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                        {% else %}
+                            <span class="badge bg-success">Low</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if injury.status == 'Recovered' %}
+                            <span class="badge bg-success">Recovered</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Under Treatment</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ injury.date_reported }}</td>
+                    <td>{{ injury.description|truncatechars:50 }}</td>
+                    <td>{% if injury.proof_document %}<a href="{{ injury.proof_document.url }}" target="_blank" class="badge bg-primary text-decoration-none">View</a>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No injury records yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

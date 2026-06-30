@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Leave Requests{% endblock %}
+{% block page_title %}Leave Requests{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Leave Requests</h2>
+    {% if request.user.role == 'artist' %}
+    <a href="{% url 'apply_leave' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Apply for Leave
+    </a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Artist</th>
+                    <th>Type</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Days</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    {% if request.user.role == 'admin' %}
+                    <th>Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in leaves %}
+                <tr>
+                    <td><strong>{{ leave.artist.username }}</strong></td>
+                    <td>{{ leave.leave_type }}</td>
+                    <td>{{ leave.start_date }}</td>
+                    <td>{{ leave.end_date }}</td>
+                    <td>{{ leave.duration_days }} day{{ leave.duration_days|pluralize }}</td>
+                    <td>{{ leave.reason|truncatechars:40 }}</td>
+                    <td>
+                        {% if leave.status == 'Approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif leave.status == 'Rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </td>
+                    {% if request.user.role == 'admin' %}
+                    <td>
+                        {% if leave.status == 'Pending' %}
+                        <form method="POST" action="{% url 'approve_leave' leave.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                        <form method="POST" action="{% url 'reject_leave' leave.pk %}" class="d-inline ms-1">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">Done</span>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        No leave requests yet.
+                        {% if request.user.role == 'artist' %}
+                        <a href="{% url 'apply_leave' %}">Apply now</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
